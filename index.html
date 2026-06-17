@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El misterio de las edades espejo</title>
+  <style>
+    :root{
+      --bg1:#ffecb3;
+      --bg2:#b3e5fc;
+      --bg3:#f8bbd0;
+      --ink:#263238;
+      --primary:#5c6bc0;
+      --primary2:#7e57c2;
+      --accent:#ff7043;
+      --good:#2e7d32;
+      --bad:#c62828;
+      --card:#ffffffee;
+      --muted:#607d8b;
+      --shadow:0 18px 35px rgba(38,50,56,.18);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,255,255,.95) 0 8%, transparent 9%),
+        radial-gradient(circle at 90% 0%, rgba(255,255,255,.7) 0 7%, transparent 8%),
+        linear-gradient(135deg,var(--bg1),var(--bg2) 48%,var(--bg3));
+      overflow-x:hidden;
+    }
+
+    .bubble{
+      position:fixed;
+      border-radius:50%;
+      opacity:.18;
+      pointer-events:none;
+      animation:float 12s ease-in-out infinite;
+      z-index:-1;
+    }
+    .bubble.one{width:150px;height:150px;background:#ff7043;left:5%;top:68%}
+    .bubble.two{width:220px;height:220px;background:#7e57c2;right:-40px;top:20%;animation-duration:16s}
+    .bubble.three{width:120px;height:120px;background:#26c6da;left:35%;bottom:2%;animation-duration:14s}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-30px) rotate(12deg)}}
+
+    .app{
+      width:min(1180px,94vw);
+      margin:0 auto;
+      padding:22px 0 60px;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      padding:18px 20px;
+      background:rgba(255,255,255,.72);
+      border:2px solid rgba(255,255,255,.75);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(10px);
+      position:sticky;
+      top:12px;
+      z-index:5;
+    }
+
+    .brand{display:flex;gap:14px;align-items:center;min-width:280px}
+    .logo{
+      width:64px;height:64px;border-radius:18px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,#ff7043,#ffca28,#26c6da,#7e57c2);
+      box-shadow:0 10px 22px rgba(0,0,0,.18);
+      color:white;font-weight:900;font-size:28px;
+      animation:pulseLogo 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseLogo{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+    h1{font-size:clamp(1.35rem,2.8vw,2.25rem);margin:0;line-height:1.1}
+    .subtitle{margin:.2rem 0 0;color:var(--muted);font-weight:650}
+
+    .hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .pill{
+      display:flex;align-items:center;gap:7px;
+      background:#fff;border:2px solid rgba(92,107,192,.18);
+      border-radius:999px;padding:9px 13px;font-weight:850;
+      box-shadow:0 7px 16px rgba(38,50,56,.10);
+      white-space:nowrap;
+    }
+    .pill strong{color:var(--primary2)}
+
+    .progressWrap{
+      width:100%;height:14px;background:#e8eaf6;border-radius:999px;overflow:hidden;border:1px solid #c5cae9;
+      margin-top:8px;
+    }
+    .progress{height:100%;width:0%;background:linear-gradient(90deg,#26c6da,#66bb6a,#ffca28,#ff7043,#7e57c2);transition:width .55s ease;border-radius:999px}
+
+    main{margin-top:22px}
+
+    .screen{
+      display:none;
+      background:var(--card);
+      border:2px solid rgba(255,255,255,.85);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:clamp(20px,3vw,36px);
+      animation:enter .45s ease both;
+      min-height:540px;
+      position:relative;
+      overflow:hidden;
+    }
+    .screen.active{display:block}
+    @keyframes enter{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+    .screen::after{
+      content:"";
+      position:absolute;right:-70px;bottom:-70px;width:210px;height:210px;border-radius:50%;
+      background:radial-gradient(circle,#ffca28 0 30%,transparent 31%),radial-gradient(circle,#26c6da 0 52%,transparent 53%);
+      opacity:.16;z-index:0;
+    }
+    .screen>*{position:relative;z-index:1}
+
+    .hero{
+      display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;
+    }
+    @media(max-width:820px){.hero{grid-template-columns:1fr}.hud{justify-content:flex-start}.brand{min-width:0}.screen{min-height:auto}}
+
+    .bigTitle{font-size:clamp(2rem,5vw,4.1rem);line-height:1.02;margin:0 0 16px;font-weight:1000;letter-spacing:-.04em}
+    .lead{font-size:1.16rem;line-height:1.55;color:#37474f;margin:0 0 16px}
+    .callout{
+      border:3px dashed #ff7043;background:#fff8e1;border-radius:20px;padding:16px 18px;margin:18px 0;
+      font-weight:750;
+    }
+
+    .mirrorScene{
+      min-height:310px;border-radius:28px;background:linear-gradient(135deg,#e1f5fe,#ede7f6);
+      display:grid;place-items:center;padding:20px;position:relative;overflow:hidden;border:3px solid white;
+    }
+    .mirrorLine{position:absolute;width:7px;height:78%;background:linear-gradient(#ff7043,#7e57c2);border-radius:999px;box-shadow:0 0 0 8px rgba(255,255,255,.45)}
+    .agePair{display:flex;align-items:center;justify-content:center;gap:46px;width:100%;font-weight:1000;font-size:clamp(3.2rem,9vw,6.5rem)}
+    .ageBox{
+      width:42%;min-width:120px;aspect-ratio:1.1/1;border-radius:28px;background:white;display:grid;place-items:center;
+      color:var(--primary2);box-shadow:0 18px 30px rgba(0,0,0,.16);border:4px solid rgba(126,87,194,.22);
+      animation:wobble 3s ease-in-out infinite;
+    }
+    .ageBox:nth-child(3){color:#ff7043;animation-delay:.35s}
+    @keyframes wobble{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.8deg) translateY(-6px)}}
+
+    button,.btnLike{
+      border:none;border-radius:18px;padding:13px 18px;font-weight:900;font-size:1rem;cursor:pointer;
+      background:linear-gradient(135deg,var(--primary),var(--primary2));color:white;box-shadow:0 12px 22px rgba(92,107,192,.28);
+      transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+      text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    }
+    button:hover,.btnLike:hover{transform:translateY(-2px);box-shadow:0 16px 28px rgba(92,107,192,.36);filter:saturate(1.08)}
+    button:active{transform:translateY(1px)}
+    button.secondary{background:#fff;color:var(--primary2);border:2px solid #d1c4e9;box-shadow:0 8px 16px rgba(38,50,56,.1)}
+    button.good{background:linear-gradient(135deg,#2e7d32,#66bb6a)}
+    button.warn{background:linear-gradient(135deg,#ef6c00,#ffca28);color:#263238}
+    button.ghost{background:transparent;color:var(--primary2);box-shadow:none;border:2px solid rgba(126,87,194,.22)}
+    button.small{padding:9px 12px;border-radius:14px;font-size:.93rem}
+    .buttonRow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+
+    .levelTop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+    .levelTag{display:inline-flex;align-items:center;gap:8px;background:#e1f5fe;border:2px solid #81d4fa;color:#01579b;border-radius:999px;padding:8px 12px;font-weight:950}
+    h2{font-size:clamp(1.55rem,3vw,2.45rem);line-height:1.05;margin:.4rem 0 .7rem;letter-spacing:-.025em}
+    .question{font-size:1.23rem;font-weight:800;line-height:1.42;margin:14px 0;color:#263238}
+    .hintBox,.feedback{
+      border-radius:18px;padding:14px 16px;margin:14px 0;line-height:1.45;font-weight:700;
+    }
+    .hintBox{background:#ede7f6;border:2px solid #d1c4e9;color:#4527a0;display:none}
+    .hintBox.visible{display:block;animation:enter .25s ease both}
+    .feedback{display:none;background:#eceff1;border:2px solid #cfd8dc;color:#37474f}
+    .feedback.ok{display:block;background:#e8f5e9;border-color:#a5d6a7;color:#1b5e20;animation:pop .35s ease both}
+    .feedback.no{display:block;background:#ffebee;border-color:#ef9a9a;color:#b71c1c;animation:shake .35s ease both}
+    @keyframes pop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+
+    .gameGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:20px 0}
+    .choice{
+      min-height:110px;background:white;color:var(--ink);border:3px solid #e3f2fd;border-radius:22px;
+      box-shadow:0 12px 24px rgba(38,50,56,.12);font-size:1.1rem;text-align:center;position:relative;overflow:hidden;
+    }
+    .choice .big{display:block;font-size:2rem;font-weight:1000;color:var(--primary2);margin-bottom:5px}
+    .choice.correct{border-color:#66bb6a;background:#e8f5e9}
+    .choice.wrong{border-color:#ef5350;background:#ffebee}
+    .choice.locked{pointer-events:none;opacity:.8}
+
+    .numberShow{
+      display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin:22px 0;
+    }
+    .numCard{
+      min-width:145px;height:125px;border-radius:26px;background:#fff;display:grid;place-items:center;
+      font-size:4rem;font-weight:1000;color:#5c6bc0;box-shadow:0 14px 26px rgba(0,0,0,.13);border:3px solid #d1c4e9;
+      transition:transform .4s ease;
+    }
+    .numCard.flip{animation:flip .75s ease both}
+    @keyframes flip{0%{transform:perspective(500px) rotateY(0)}50%{transform:perspective(500px) rotateY(90deg)}100%{transform:perspective(500px) rotateY(0)}}
+    .symbol{font-size:2.2rem;font-weight:1000;color:#ff7043}
+
+    input[type="number"],input[type="text"]{
+      border:3px solid #d1c4e9;border-radius:18px;padding:14px 16px;font-size:1.2rem;font-weight:850;outline:none;background:#fff;
+      min-width:160px;max-width:100%;color:#263238;
+    }
+    input:focus{border-color:#5c6bc0;box-shadow:0 0 0 5px rgba(92,107,192,.12)}
+    .inputRow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;margin:18px 0}
+
+    .equationCard{
+      background:#263238;color:white;border-radius:26px;padding:22px;margin:20px auto;font-family:"Courier New",monospace;font-size:clamp(1.2rem,3vw,2rem);font-weight:900;text-align:center;
+      box-shadow:0 18px 28px rgba(38,50,56,.18);max-width:850px;line-height:1.6;
+    }
+    .equationCard mark{background:#ffca28;border-radius:12px;padding:2px 8px;color:#263238}
+    .miniFormula{display:inline-block;background:#f5f5f5;border:2px solid #e0e0e0;border-radius:14px;padding:8px 12px;font-weight:900;color:#37474f;margin:3px}
+
+    .tableWrap{overflow:auto;margin:18px 0;border-radius:20px;border:2px solid #e0e0e0;background:white;box-shadow:0 12px 24px rgba(38,50,56,.08)}
+    table{border-collapse:collapse;width:100%;min-width:650px;background:#fff}
+    th{background:#5c6bc0;color:white;text-align:left;padding:14px;font-weight:950}
+    td{padding:12px 14px;border-bottom:1px solid #e0e0e0;font-weight:750}
+    tr:nth-child(even) td{background:#f7f8ff}
+    .blankCell{background:#fff8e1!important;border:2px dashed #ffb300!important;color:#ef6c00;text-align:center;font-size:1.2rem}
+
+    .badgeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+    .badge{
+      background:#fff;border-radius:20px;padding:16px;border:2px solid #e1bee7;box-shadow:0 10px 22px rgba(38,50,56,.1);text-align:center;font-weight:900;
+    }
+    .badge .emoji{font-size:2.2rem;display:block;margin-bottom:6px}
+    .badge.lock{filter:grayscale(1);opacity:.45}
+
+    .teacherBox{
+      display:none;background:#f1f8e9;border:2px solid #c5e1a5;border-radius:20px;padding:16px;margin-top:16px;line-height:1.5;
+    }
+    .teacherBox.visible{display:block}
+    .teacherBox h3{margin:0 0 8px;color:#33691e}
+
+    .confetti{
+      position:fixed;top:-15px;width:10px;height:18px;z-index:100;pointer-events:none;animation:fall 1.8s linear forwards;
+    }
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+    .scorePop{
+      position:absolute;right:24px;top:76px;background:#fff;border:3px solid #ffca28;border-radius:999px;padding:8px 14px;font-weight:1000;color:#ef6c00;
+      animation:scoreRise 1s ease forwards;box-shadow:0 10px 20px rgba(0,0,0,.13);z-index:10;
+    }
+    @keyframes scoreRise{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.08)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+
+    .timeline{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0}
+    .timeStep{background:#fff;border:3px solid #81d4fa;border-radius:22px;min-width:150px;padding:14px;text-align:center;box-shadow:0 12px 22px rgba(38,50,56,.1);font-weight:900}
+    .timeStep .smallTxt{font-size:.85rem;color:var(--muted);display:block;margin-bottom:7px}
+    .arrow{font-size:2rem;color:#ff7043;font-weight:1000;animation:arrowPulse 1.3s ease-in-out infinite}
+    @keyframes arrowPulse{50%{transform:translateX(4px)}}
+
+    .footerNote{color:#546e7a;font-weight:650;margin-top:22px;font-size:.96rem}
+    .credits{
+      margin-top:22px;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,#fffde7,#e1f5fe);
+      border:2px dashed #ffb74d;color:#37474f;font-weight:800;box-shadow:0 10px 20px rgba(38,50,56,.08);
+    }
+    .credits span{display:block;font-size:.92rem;color:#607d8b;font-weight:750;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+
+
+    .challengeHub{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0;
+    }
+    .challengeCard{
+      text-align:left;align-items:flex-start;justify-content:flex-start;min-height:130px;border-radius:22px;
+      background:linear-gradient(135deg,#ffffff,#f3e5f5);border:3px solid #ce93d8;color:#263238;
+      box-shadow:0 14px 26px rgba(38,50,56,.12);transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .challengeCard:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:0 20px 34px rgba(38,50,56,.18)}
+    .challengeCard .emoji{font-size:2rem;display:block;margin-bottom:6px}
+    .challengeCard .title{font-size:1.05rem;font-weight:1000;display:block;margin-bottom:4px}
+    .challengeCard .desc{font-size:.92rem;color:#546e7a;font-weight:750;line-height:1.35}
+    .challengeArea{
+      display:none;margin-top:22px;padding:22px;border-radius:26px;background:rgba(255,255,255,.92);
+      border:3px solid #80deea;box-shadow:0 18px 30px rgba(38,50,56,.12);position:relative;overflow:hidden;
+    }
+    .challengeArea.visible{display:block;animation:popIn .35s ease both}
+    @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .challengeArea:before{
+      content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;
+      background:linear-gradient(135deg,rgba(255,202,40,.45),rgba(38,198,218,.35));z-index:0;
+    }
+    .challengeArea > *{position:relative;z-index:1}
+    .miniStatus{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+    .miniPill{background:#fff8e1;border:2px solid #ffcc80;border-radius:999px;padding:8px 12px;font-weight:900;color:#ef6c00}
+    .miniVisual{font-size:clamp(1.7rem,5vw,3.5rem);font-weight:1000;text-align:center;margin:18px 0;color:#5c6bc0;text-shadow:0 3px 0 rgba(255,255,255,.8)}
+    .tinyNote{font-size:.92rem;color:#607d8b;font-weight:750;line-height:1.45}
+
+    @media print{
+      header,.buttonRow,.hintBox,.feedback,.bubble{box-shadow:none!important;position:static!important}
+      .screen{display:block!important;page-break-after:always;box-shadow:none;border:1px solid #ddd;min-height:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="bubble one"></div><div class="bubble two"></div><div class="bubble three"></div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">64</div>
+        <div>
+          <h1>El misterio de las edades espejo</h1>
+          <p class="subtitle">Juego interactivo para observar, probar, encontrar patrones y justificar</p>
+        </div>
+      </div>
+      <div class="hud" aria-label="Marcador del juego">
+        <div class="pill">⭐ Puntos: <strong id="score">0</strong></div>
+        <div class="pill">🔥 Racha: <strong id="streak">0</strong></div>
+        <div class="pill">🏆 Récord: <strong id="best">0</strong></div>
+        <div class="pill">🧩 Nivel: <strong id="levelNum">0/7</strong></div>
+      </div>
+      <div class="progressWrap" aria-label="Progreso"><div id="progress" class="progress"></div></div>
+    </header>
+
+    <main>
+      <section id="screen-intro" class="screen active">
+        <div class="hero">
+          <div>
+            <h2 class="bigTitle">Una fiesta, dos edades y un patrón escondido</h2>
+            <p class="lead">Una persona cumple <strong>64</strong> años y otra tiene <strong>46</strong>. Usan las mismas cifras, pero colocadas al revés. ¿Será casualidad? ¿Qué ocurre con la diferencia? ¿Volverá a pasar dentro de unos años?</p>
+            <div class="callout">Misión: superar los retos, ganar puntos y descubrir la regla general de las edades espejo.</div>
+            <div class="buttonRow">
+              <button onclick="startGame()">▶ Empezar misión</button>
+              <button class="secondary" onclick="openChallengeHub()">🎲 Retos variados</button>
+              <button class="secondary" onclick="showTeacher()">👩‍🏫 Ver guía docente</button>
+              <button class="ghost" onclick="resetAll()">↻ Reiniciar puntuación</button>
+            </div>
+            <div id="teacherIntro" class="teacherBox">
+              <h3>Uso rápido en clase</h3>
+              <p>El juego sigue una secuencia didáctica: definición, búsqueda de ejemplos, cálculo de diferencias, descubrimiento del múltiplo de 9, formalización algebraica, repetición cada 11 años y tabla de posibilidades. Puede usarse en parejas, proyectado o individualmente.</p>
+            </div>
+          </div>
+          <div class="mirrorScene" aria-hidden="true">
+            <div class="agePair">
+              <div class="ageBox">64</div>
+              <div class="mirrorLine"></div>
+              <div class="ageBox">46</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-1" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Nivel 1 · Identifica</span>
+          <button class="small secondary" onclick="showHint(1)">💡 Pista (-3)</button>
+        </div>
+        <h2>¿Qué pareja es una edad espejo?</h2>
+        <p class="question">Elige la pareja que tiene las mismas cifras colocadas al revés. Recuerda: no vale empezar con 0.</p>
+        <div id="choices1" class="gameGrid"></div>
+        <div id="hint1" class="hintBox">Invierte las cifras: si una edad es <strong>XY</strong>, su espejo es <strong>YX</strong>. Por ejemplo, 25 ↔ 52.</div>
+        <div id="feedback1" class="feedback"></div>
+        <div class="buttonRow"><button id="next1" style="display:none" onclick="nextScreen(2)">Siguiente reto →</button></div>
+      </section>
+
+      <section id="screen-2" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Nivel 2 · Calcula</span>
+          <button class="small secondary" onclick="showHint(2)">💡 Pista (-3)</button>
+        </div>
+        <h2>Resta la edad mayor menos la menor</h2>
+        <p class="question">Calcula la diferencia de la pareja espejo. Después fíjate en si el resultado tiene algo en común con otros ejemplos.</p>
+        <div class="numberShow"><div id="ageA" class="numCard">64</div><div class="symbol">−</div><div id="ageB" class="numCard">46</div><div class="symbol">=</div></div>
+        <div class="inputRow">
+          <input id="diffInput" type="number" inputmode="numeric" placeholder="Resultado" />
+          <button onclick="checkDifference()">Comprobar</button>
+          <button class="secondary" onclick="newDifferencePair()">🔄 Otro ejemplo</button>
+        </div>
+        <div id="hint2" class="hintBox">Compara las cifras: en 64 y 46, la diferencia de cifras es 6 − 4 = 2. La diferencia de edades es 9 × 2.</div>
+        <div id="feedback2" class="feedback"></div>
+        <div class="buttonRow"><button id="next2" style="display:none" onclick="nextScreen(3)">Siguiente reto →</button></div>
+      </section>
+
+      <section id="screen-3" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Nivel 3 · Patrón</span>
+          <button class="small secondary" onclick="showHint(3)">💡 Pista (-3)</button>
+        </div>
+        <h2>Busca la regularidad</h2>
+        <p class="question">Observa estas diferencias. ¿Qué tienen todas en común?</p>
+        <div class="tableWrap">
+          <table>
+            <thead><tr><th>Edad mayor</th><th>Edad menor</th><th>Diferencia</th></tr></thead>
+            <tbody id="patternRows"></tbody>
+          </table>
+        </div>
+        <div class="gameGrid" id="choices3"></div>
+        <div id="hint3" class="hintBox">Prueba a dividir cada diferencia entre 9. Si el resultado es entero, es múltiplo de 9.</div>
+        <div id="feedback3" class="feedback"></div>
+        <div class="buttonRow"><button id="next3" style="display:none" onclick="nextScreen(4)">Siguiente reto →</button></div>
+      </section>
+
+      <section id="screen-4" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Nivel 4 · Demuestra</span>
+          <button class="small secondary" onclick="showHint(4)">💡 Pista (-3)</button>
+        </div>
+        <h2>La máquina de las cifras</h2>
+        <p class="question">Una edad de dos cifras <strong>XY</strong> vale <span class="miniFormula">10X + Y</span>. Su espejo <strong>YX</strong> vale <span class="miniFormula">10Y + X</span>. Completa la conclusión.</p>
+        <div class="equationCard">
+          (10X + Y) − (10Y + X)<br>
+          = 10X − X + Y − 10Y<br>
+          = 9X − 9Y<br>
+          = <mark id="formulaBlank">¿?</mark>
+        </div>
+        <div class="gameGrid" id="choices4"></div>
+        <div id="hint4" class="hintBox">Saca factor común 9: 9X − 9Y = 9 × (X − Y).</div>
+        <div id="feedback4" class="feedback"></div>
+        <div class="buttonRow"><button id="next4" style="display:none" onclick="nextScreen(5)">Siguiente reto →</button></div>
+      </section>
+
+      <section id="screen-5" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Nivel 5 · Viaje en el tiempo</span>
+          <button class="small secondary" onclick="showHint(5)">💡 Pista (-3)</button>
+        </div>
+        <h2>¿Volverán a ser espejo?</h2>
+        <p class="question">Si dos personas tienen edades espejo ahora, ambas cumplen años al mismo ritmo. Completa qué edades tendrán dentro de 11 años.</p>
+        <div class="timeline">
+          <div class="timeStep"><span class="smallTxt">Ahora</span><strong id="nowPair">46 y 64</strong></div>
+          <div class="arrow">+11 →</div>
+          <div class="timeStep"><span class="smallTxt">Dentro de 11 años</span><strong id="futurePair">¿? y ¿?</strong></div>
+        </div>
+        <div class="inputRow">
+          <input id="futureOne" type="number" placeholder="Primera edad" />
+          <input id="futureTwo" type="number" placeholder="Segunda edad" />
+          <button onclick="checkFuture()">Comprobar</button>
+          <button class="secondary" onclick="newFuturePair()">🔄 Otro ejemplo</button>
+        </div>
+        <div id="hint5" class="hintBox">Sumar 11 aumenta en 1 la cifra de las decenas y en 1 la cifra de las unidades: 46 + 11 = 57 y 64 + 11 = 75.</div>
+        <div id="feedback5" class="feedback"></div>
+        <div class="buttonRow"><button id="next5" style="display:none" onclick="nextScreen(6)">Siguiente reto →</button></div>
+      </section>
+
+      <section id="screen-6" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Nivel 6 · Tabla de patrones</span>
+          <button class="small secondary" onclick="showHint(6)">💡 Pista (-3)</button>
+        </div>
+        <h2>Completa la tabla</h2>
+        <p class="question">La diferencia entre cifras determina la diferencia entre edades. Completa el valor que falta.</p>
+        <div class="tableWrap">
+          <table>
+            <thead><tr><th>Diferencia entre cifras</th><th>Ejemplos</th><th>Diferencia de edades</th></tr></thead>
+            <tbody id="tableRows"></tbody>
+          </table>
+        </div>
+        <div class="inputRow">
+          <label for="tableInput"><strong>Valor que falta:</strong></label>
+          <input id="tableInput" type="number" placeholder="?" />
+          <button onclick="checkTableValue()">Comprobar</button>
+        </div>
+        <div id="hint6" class="hintBox">Multiplica la diferencia entre cifras por 9. Por ejemplo: si la diferencia entre cifras es 4, la diferencia entre edades es 4 × 9 = 36.</div>
+        <div id="feedback6" class="feedback"></div>
+        <div class="buttonRow"><button id="next6" style="display:none" onclick="nextScreen(7)">Reto final →</button></div>
+      </section>
+
+      <section id="screen-7" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Reto final · Generaliza</span>
+          <button class="small secondary" onclick="showHint(7)">💡 Pista (-3)</button>
+        </div>
+        <h2>¿Cuántas parejas espejo de dos cifras hay?</h2>
+        <p class="question">Para edades de dos cifras sin empezar por 0 y con cifras distintas, aparecen estas posibilidades: 8 + 7 + 6 + 5 + 4 + 3 + 2 + 1. Escribe el total.</p>
+        <div class="equationCard">8 + 7 + 6 + 5 + 4 + 3 + 2 + 1 = <mark>¿?</mark></div>
+        <div class="inputRow">
+          <input id="totalInput" type="number" placeholder="Total de parejas" />
+          <button onclick="checkTotal()">Comprobar</button>
+        </div>
+        <div id="hint7" class="hintBox">Puedes sumar desde los extremos: 8 + 1 = 9, 7 + 2 = 9, 6 + 3 = 9, 5 + 4 = 9. Hay cuatro parejas de suma 9.</div>
+        <div id="feedback7" class="feedback"></div>
+        <div class="buttonRow"><button id="finishBtn" style="display:none" class="good" onclick="finishGame()">Ver resultado final 🎉</button></div>
+      </section>
+
+
+      <section id="screen-challenges" class="screen">
+        <div class="levelTop">
+          <span class="levelTag">Modo extra · Retos variados</span>
+          <button class="small secondary" onclick="showScreen('intro')">← Volver al inicio</button>
+        </div>
+        <h2>Laboratorio de retos espejo</h2>
+        <p class="question">Elige un reto corto para practicar cálculo mental, patrones y justificación. Cada reto suma puntos y mantiene la racha.</p>
+        <div class="miniStatus">
+          <span class="miniPill">🎯 Retos superados: <strong id="extraDone">0</strong></span>
+          <span class="miniPill">⚡ Recompensa: hasta +10 puntos por reto</span>
+          <span class="miniPill">🧠 Objetivo: detectar el patrón, no solo calcular</span>
+        </div>
+        <div class="challengeHub">
+          <button class="challengeCard" onclick="startMiniChallenge('detector')"><span class="emoji">🪞</span><span class="title">Detector de espejo</span><span class="desc">Decide si dos edades forman una pareja espejo.</span></button>
+          <button class="challengeCard" onclick="startMiniChallenge('complete')"><span class="emoji">✍️</span><span class="title">Completa el espejo</span><span class="desc">Escribe la edad que falta al invertir las cifras.</span></button>
+          <button class="challengeCard" onclick="startMiniChallenge('diff')"><span class="emoji">⚡</span><span class="title">Resta relámpago</span><span class="desc">Calcula la diferencia y comprueba si es múltiplo de 9.</span></button>
+          <button class="challengeCard" onclick="startMiniChallenge('impostor')"><span class="emoji">🕵️</span><span class="title">El impostor del 9</span><span class="desc">Encuentra la pareja que se diferencia en 9, pero no es espejo.</span></button>
+          <button class="challengeCard" onclick="startMiniChallenge('time')"><span class="emoji">⏳</span><span class="title">Salto de 11 años</span><span class="desc">Averigua cuándo vuelven a aparecer las edades espejo.</span></button>
+          <button class="challengeCard" onclick="startMiniChallenge('table')"><span class="emoji">📊</span><span class="title">Tabla incompleta</span><span class="desc">Usa la relación 9 × diferencia de cifras.</span></button>
+          <button class="challengeCard" onclick="startMiniChallenge('three')"><span class="emoji">🚀</span><span class="title">Tres cifras</span><span class="desc">Amplía el patrón: XYZ − ZYX = 99 × (X − Z).</span></button>
+          <button class="challengeCard" onclick="startMiniChallenge('mixed')"><span class="emoji">🎲</span><span class="title">Reto mixto aleatorio</span><span class="desc">El juego elige una prueba sorpresa.</span></button>
+        </div>
+
+        <div id="challengeArea" class="challengeArea">
+          <span id="challengeTag" class="levelTag">Reto</span>
+          <h3 id="challengeTitle">Elige un reto</h3>
+          <p id="challengeText" class="question"></p>
+          <div id="challengeVisual" class="miniVisual"></div>
+          <div id="challengeControls" class="inputRow"></div>
+          <div id="challengeFeedback" class="feedback"></div>
+          <p id="challengeNote" class="tinyNote"></p>
+        </div>
+      </section>
+
+      <section id="screen-end" class="screen">
+        <h2>Resultado de la misión</h2>
+        <p class="lead">Has investigado como en matemáticas: observar ejemplos, buscar regularidades, comprobar y justificar.</p>
+        <div class="badgeGrid">
+          <div id="badge1" class="badge lock"><span class="emoji">🔍</span>Detective de cifras</div>
+          <div id="badge2" class="badge lock"><span class="emoji">✖️</span>Cazapatrones del 9</div>
+          <div id="badge3" class="badge lock"><span class="emoji">🧠</span>Demostración clara</div>
+          <div id="badge4" class="badge lock"><span class="emoji">⏳</span>Viajero de 11 años</div>
+        </div>
+        <div class="equationCard" id="finalSummary"></div>
+        <div class="callout"><strong>Conclusión:</strong> si dos edades de dos cifras son espejo, su diferencia siempre es múltiplo de 9, porque <span class="miniFormula">XY − YX = 9 × (X − Y)</span>. Además, mientras sigan siendo de dos cifras, vuelven a ser espejo cada 11 años.</div>
+        <div class="buttonRow">
+          <button onclick="restartGame()">🔁 Jugar otra vez</button>
+          <button class="secondary" onclick="openChallengeHub()">🎲 Practicar retos variados</button>
+          <button class="secondary" onclick="window.print()">🖨️ Imprimir pantalla/ficha</button>
+          <button class="warn" onclick="bonusChallenge()">🚀 Reto extra de 3 cifras</button>
+        </div>
+        <div id="bonusBox" class="teacherBox">
+          <h3>Reto extra</h3>
+          <p>En edades o números espejo de tres cifras, si comparamos <strong>XYZ</strong> y <strong>ZYX</strong>, se cumple:</p>
+          <div class="equationCard" style="font-size:1.35rem">XYZ − ZYX = 99 × (X − Z)</div>
+          <p>Ejemplo: 421 − 124 = 297 y 99 × (4 − 1) = 297.</p>
+        </div>
+        <div class="credits">
+          <span>Créditos</span>
+          Creado por Oliva San Martín Frenández y Ana Mª del Pilar Martín Puebla.<br>
+          Maquetado por Rosana Álvarez García.
+        </div>
+        <p class="footerNote">Archivo autónomo: se puede abrir sin internet en cualquier navegador moderno.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      score: 0,
+      streak: 0,
+      level: 0,
+      hinted: {},
+      completed: {},
+      diffPair: [64,46],
+      futurePair: [46,64],
+      tableMissing: 5,
+      correctCount: 0,
+      extraDone: 0,
+      currentMini: null
+    };
+
+    const screens = ["intro",1,2,3,4,5,6,7,"end"];
+    const pairs = [[21,12],[32,23],[43,34],[52,25],[64,46],[91,19],[83,38],[72,27],[31,13],[86,68]];
+
+    function $(id){return document.getElementById(id)}
+
+    function updateHUD(){
+      $("score").textContent = state.score;
+      $("streak").textContent = state.streak;
+      $("best").textContent = localStorage.getItem("edadesEspejoBest") || 0;
+      $("levelNum").textContent = state.level === 0 ? "0/7" : (state.level > 7 ? "7/7" : `${state.level}/7`);
+      const pct = Math.min(100, Math.max(0, (state.level/7)*100));
+      $("progress").style.width = pct + "%";
+    }
+
+    function showScreen(name){
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      $(`screen-${name}`).classList.add("active");
+      window.scrollTo({top:0,behavior:"smooth"});
+      updateHUD();
+    }
+
+    function startGame(){
+      state.level = 1;
+      setupLevel1();
+      showScreen(1);
+    }
+
+    function nextScreen(num){
+      state.level = num;
+      if(num === 2) newDifferencePair(true);
+      if(num === 3) setupLevel3();
+      if(num === 4) setupLevel4();
+      if(num === 5) newFuturePair(true);
+      if(num === 6) setupTable();
+      showScreen(num);
+    }
+
+    function resetFeedback(n){
+      const fb = $(`feedback${n}`);
+      if(fb){fb.className = "feedback"; fb.textContent = "";}
+      const next = $(`next${n}`);
+      if(next) next.style.display = "none";
+    }
+
+    function addScore(points, message){
+      let bonus = state.streak >= 2 ? 2 : 0;
+      const total = points + bonus;
+      state.score += total;
+      state.streak++;
+      state.correctCount++;
+      updateHUD();
+      const pop = document.createElement("div");
+      pop.className = "scorePop";
+      pop.textContent = `+${total} ${message || ""}`;
+      document.body.appendChild(pop);
+      setTimeout(()=>pop.remove(),1000);
+    }
+
+    function fail(){
+      state.streak = 0;
+      updateHUD();
+    }
+
+    function showHint(n){
+      const hint = $(`hint${n}`);
+      hint.classList.add("visible");
+      if(!state.hinted[n]){
+        state.score = Math.max(0,state.score - 3);
+        state.hinted[n] = true;
+        updateHUD();
+      }
+    }
+
+    function setFeedback(n, ok, text){
+      const fb = $(`feedback${n}`);
+      fb.className = "feedback " + (ok ? "ok" : "no");
+      fb.innerHTML = text;
+    }
+
+    function markCompleted(n){
+      state.completed[n] = true;
+      const next = $(`next${n}`);
+      if(next) next.style.display = "inline-flex";
+    }
+
+    function setupLevel1(){
+      resetFeedback(1);
+      $("hint1").classList.remove("visible");
+      const options = [
+        {txt:"25 y 52", ok:true, note:"25 al revés es 52."},
+        {txt:"14 y 23", ok:false, note:"Se diferencian en 9, pero no son espejo."},
+        {txt:"40 y 04", ok:false, note:"04 no se usa como edad de dos cifras."},
+        {txt:"38 y 83", ok:true, note:"38 al revés es 83."},
+        {txt:"56 y 65", ok:true, note:"56 al revés es 65."},
+        {txt:"47 y 74", ok:true, note:"47 al revés es 74."},
+        {txt:"29 y 92", ok:true, note:"29 al revés es 92."},
+        {txt:"17 y 44", ok:false, note:"No tienen las mismas cifras."}
+      ];
+      const chosen = shuffle([options[0], options[1], options[2], options[7]]);
+      const container = $("choices1");
+      container.innerHTML = "";
+      chosen.forEach((op)=>{
+        const b = document.createElement("button");
+        b.className = "choice";
+        b.innerHTML = `<span class="big">${op.txt}</span><span>¿Es espejo?</span>`;
+        b.onclick = ()=>{
+          document.querySelectorAll("#choices1 .choice").forEach(x=>x.classList.add("locked"));
+          if(op.ok){
+            b.classList.add("correct"); addScore(12,"espejo");
+            setFeedback(1,true,`¡Correcto! ${op.note} Una edad espejo es XY ↔ YX.`);
+            confetti(22); markCompleted(1);
+          }else{
+            b.classList.add("wrong"); fail();
+            setFeedback(1,false,`No exactamente. ${op.note} Busca una pareja con las mismas cifras al revés.`);
+            setTimeout(setupLevel1,1400);
+          }
+        };
+        container.appendChild(b);
+      });
+    }
+
+    function newDifferencePair(silent=false){
+      resetFeedback(2);
+      if(!silent) $("hint2").classList.remove("visible");
+      const p = pairs[Math.floor(Math.random()*pairs.length)];
+      state.diffPair = [Math.max(...p), Math.min(...p)];
+      $("ageA").classList.add("flip"); $("ageB").classList.add("flip");
+      setTimeout(()=>{
+        $("ageA").textContent = state.diffPair[0];
+        $("ageB").textContent = state.diffPair[1];
+        $("ageA").classList.remove("flip"); $("ageB").classList.remove("flip");
+      },330);
+      $("diffInput").value = "";
+    }
+
+    function checkDifference(){
+      const ans = Number($("diffInput").value);
+      const correct = state.diffPair[0] - state.diffPair[1];
+      const digits = String(state.diffPair[0]).split("").map(Number);
+      if(ans === correct){
+        addScore(14,"cálculo"); confetti(24);
+        setFeedback(2,true,`¡Bien! ${state.diffPair[0]} − ${state.diffPair[1]} = ${correct}. Además, ${correct} = 9 × ${Math.abs(digits[0]-digits[1])}.`);
+        markCompleted(2);
+      }else{
+        fail();
+        setFeedback(2,false,`Revisa la resta. Pista rápida: ${state.diffPair[0]} − ${state.diffPair[1]} no es ${ans || "ese valor"}.`);
+      }
+    }
+
+    function setupLevel3(){
+      resetFeedback(3);
+      $("hint3").classList.remove("visible");
+      const rows = [[21,12,9],[52,25,27],[64,46,18],[91,19,72]];
+      $("patternRows").innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+      const choices = [
+        {txt:"Todas son múltiplos de 9", ok:true},
+        {txt:"Todas son números primos", ok:false},
+        {txt:"Todas terminan en 5", ok:false},
+        {txt:"Todas son mayores que 50", ok:false}
+      ];
+      const c = $("choices3"); c.innerHTML = "";
+      shuffle(choices).forEach(op=>{
+        const b = document.createElement("button"); b.className="choice"; b.innerHTML=`<span class="big">${op.txt}</span>`;
+        b.onclick=()=>{
+          document.querySelectorAll("#choices3 .choice").forEach(x=>x.classList.add("locked"));
+          if(op.ok){b.classList.add("correct"); addScore(16,"patrón"); confetti(28); setFeedback(3,true,"Exacto: 9, 18, 27 y 72 son múltiplos de 9. Has encontrado la primera regla."); markCompleted(3);}
+          else{b.classList.add("wrong"); fail(); setFeedback(3,false,"Esa regularidad no se cumple en todos los ejemplos. Mira de nuevo las diferencias y divídelas entre 9."); setTimeout(setupLevel3,1500);}
+        };
+        c.appendChild(b);
+      });
+    }
+
+    function setupLevel4(){
+      resetFeedback(4);
+      $("hint4").classList.remove("visible");
+      $("formulaBlank").textContent = "¿?";
+      const choices = [
+        {txt:"9 × (X − Y)", ok:true},
+        {txt:"10 × (X − Y)", ok:false},
+        {txt:"9 × (X + Y)", ok:false},
+        {txt:"X − Y", ok:false}
+      ];
+      const c = $("choices4"); c.innerHTML = "";
+      shuffle(choices).forEach(op=>{
+        const b = document.createElement("button"); b.className="choice"; b.innerHTML=`<span class="big">${op.txt}</span>`;
+        b.onclick=()=>{
+          document.querySelectorAll("#choices4 .choice").forEach(x=>x.classList.add("locked"));
+          if(op.ok){b.classList.add("correct"); $("formulaBlank").textContent = op.txt; addScore(18,"demostración"); confetti(30); setFeedback(4,true,"Perfecto. Como aparece un factor 9, la diferencia siempre será múltiplo de 9."); markCompleted(4);}
+          else{b.classList.add("wrong"); fail(); setFeedback(4,false,"No encaja. En 9X − 9Y hay un factor común: 9."); setTimeout(setupLevel4,1500);}
+        };
+        c.appendChild(b);
+      });
+    }
+
+    function newFuturePair(silent=false){
+      resetFeedback(5);
+      if(!silent) $("hint5").classList.remove("visible");
+      const base = [[12,21],[23,32],[34,43],[46,64],[57,75],[68,86]];
+      state.futurePair = base[Math.floor(Math.random()*base.length)];
+      $("nowPair").textContent = `${state.futurePair[0]} y ${state.futurePair[1]}`;
+      $("futurePair").textContent = "¿? y ¿?";
+      $("futureOne").value = ""; $("futureTwo").value = "";
+    }
+
+    function checkFuture(){
+      const a = Number($("futureOne").value), b = Number($("futureTwo").value);
+      const correctA = state.futurePair[0] + 11;
+      const correctB = state.futurePair[1] + 11;
+      if(a === correctA && b === correctB){
+        $("futurePair").textContent = `${correctA} y ${correctB}`;
+        addScore(15,"+11"); confetti(24);
+        setFeedback(5,true,`¡Correcto! ${state.futurePair[0]} + 11 = ${correctA} y ${state.futurePair[1]} + 11 = ${correctB}. Siguen siendo espejo.`);
+        markCompleted(5);
+      }else{
+        fail();
+        setFeedback(5,false,"Casi. Suma 11 a cada edad, no solo a una. Comprueba también el orden.");
+      }
+    }
+
+    function setupTable(){
+      resetFeedback(6);
+      $("hint6").classList.remove("visible");
+      state.tableMissing = Math.floor(Math.random()*8)+1;
+      const examples = {
+        1:"21-12, 32-23, 43-34",
+        2:"31-13, 42-24, 53-35",
+        3:"41-14, 52-25, 63-36",
+        4:"51-15, 62-26, 73-37",
+        5:"61-16, 72-27, 83-38",
+        6:"71-17, 82-28, 93-39",
+        7:"81-18, 92-29",
+        8:"91-19"
+      };
+      let html="";
+      for(let d=1;d<=8;d++){
+        const val = d*9;
+        html += `<tr><td>${d}</td><td>${examples[d]}</td><td class="${d===state.tableMissing?'blankCell':''}">${d===state.tableMissing?'?':val}</td></tr>`;
+      }
+      $("tableRows").innerHTML = html;
+      $("tableInput").value = "";
+    }
+
+    function checkTableValue(){
+      const ans = Number($("tableInput").value);
+      const correct = state.tableMissing * 9;
+      if(ans === correct){
+        addScore(16,"tabla"); confetti(24);
+        setFeedback(6,true,`Correcto: ${state.tableMissing} × 9 = ${correct}. La tabla confirma el patrón.`);
+        document.querySelector(".blankCell").textContent = correct;
+        markCompleted(6);
+      }else{
+        fail();
+        setFeedback(6,false,`No es ese valor. Multiplica ${state.tableMissing} por 9.`);
+      }
+    }
+
+    function checkTotal(){
+      const ans = Number($("totalInput").value);
+      if(ans === 36){
+        addScore(20,"final"); confetti(50);
+        setFeedback(7,true,"¡Misión completada! Hay 36 parejas espejo de dos cifras si no contamos cifras iguales ni edades con cero al principio.");
+        $("finishBtn").style.display = "inline-flex";
+      }else{
+        fail();
+        setFeedback(7,false,"Revisa la suma. Agrupar extremos ayuda mucho: cuatro grupos de 9.");
+      }
+    }
+
+    function finishGame(){
+      state.level = 8;
+      const best = Math.max(Number(localStorage.getItem("edadesEspejoBest")||0), state.score);
+      localStorage.setItem("edadesEspejoBest", best);
+      updateHUD();
+      const percent = Math.min(100, Math.round((state.score/130)*100));
+      $("finalSummary").innerHTML = `Puntuación final: <mark>${state.score}</mark><br>Precisión aproximada: <mark>${percent}%</mark><br>Récord guardado: <mark>${best}</mark>`;
+      unlockBadges();
+      showScreen("end");
+    }
+
+    function unlockBadges(){
+      const ids = ["badge1","badge2","badge3","badge4"];
+      const thresholds = [20,45,70,90];
+      ids.forEach((id,i)=>{
+        const el = $(id);
+        if(state.score >= thresholds[i]) el.classList.remove("lock");
+        else el.classList.add("lock");
+      });
+    }
+
+    function restartGame(){
+      state.score=0; state.streak=0; state.level=1; state.hinted={}; state.completed={}; state.correctCount=0;
+      updateHUD(); setupLevel1(); showScreen(1);
+    }
+
+    function resetAll(){
+      localStorage.removeItem("edadesEspejoBest");
+      state.score=0; state.streak=0; state.level=0; state.hinted={}; state.completed={}; state.correctCount=0;
+      updateHUD(); showScreen("intro");
+    }
+
+    function showTeacher(){
+      $("teacherIntro").classList.toggle("visible");
+    }
+
+
+    function openChallengeHub(){
+      state.level = 7;
+      showScreen("challenges");
+      $("extraDone").textContent = state.extraDone;
+      const area = $("challengeArea");
+      area.classList.remove("visible");
+      $("challengeFeedback").className = "feedback";
+      $("challengeFeedback").textContent = "";
+    }
+
+    function updateExtraDone(){
+      if($("extraDone")) $("extraDone").textContent = state.extraDone;
+    }
+
+    function makeMirrorPairTwoDigits(){
+      let x = Math.floor(Math.random()*9)+1;
+      let y = Math.floor(Math.random()*9)+1;
+      while(y === x) y = Math.floor(Math.random()*9)+1;
+      const a = 10*x + y;
+      const b = 10*y + x;
+      return [a,b];
+    }
+
+    function reverseDigits(n){
+      return Number(String(n).split("").reverse().join(""));
+    }
+
+    function isMirrorPair(a,b){
+      return reverseDigits(a) === b && String(a).length === String(b).length && a !== b;
+    }
+
+    function setChallenge(title, text, visual, controls, tag="Reto extra", note=""){
+      $("challengeArea").classList.add("visible");
+      $("challengeTag").textContent = tag;
+      $("challengeTitle").textContent = title;
+      $("challengeText").innerHTML = text;
+      $("challengeVisual").innerHTML = visual;
+      $("challengeControls").innerHTML = controls;
+      $("challengeFeedback").className = "feedback";
+      $("challengeFeedback").textContent = "";
+      $("challengeNote").innerHTML = note;
+      const firstInput = $("challengeControls").querySelector("input");
+      if(firstInput) firstInput.focus();
+    }
+
+    function startMiniChallenge(type){
+      if(type === "mixed"){
+        const pool = ["detector","complete","diff","impostor","time","table","three"];
+        type = pool[Math.floor(Math.random()*pool.length)];
+      }
+      state.currentMini = {type};
+      if(type === "detector") return miniDetector();
+      if(type === "complete") return miniComplete();
+      if(type === "diff") return miniDiff();
+      if(type === "impostor") return miniImpostor();
+      if(type === "time") return miniTime();
+      if(type === "table") return miniTable();
+      if(type === "three") return miniThree();
+    }
+
+    function miniDetector(){
+      const mirror = Math.random() > .45;
+      let a,b;
+      if(mirror){
+        [a,b] = makeMirrorPairTwoDigits();
+      }else{
+        a = Math.floor(Math.random()*80)+12;
+        b = a + 9;
+        if(b > 99 || isMirrorPair(a,b)) b = Math.max(12, a-9);
+        if(isMirrorPair(a,b) || a === b) {a = 14; b = 23;}
+      }
+      state.currentMini = {type:"detector", answer: mirror, a, b};
+      setChallenge(
+        "Detector de espejo",
+        "Decide si la pareja tiene las mismas cifras en orden inverso.",
+        `${a} ↔ ${b}`,
+        `<button onclick="checkMiniBoolean(true)">Sí, es espejo</button><button class="secondary" onclick="checkMiniBoolean(false)">No es espejo</button>`,
+        "🪞 Detector",
+        "Recuerda: 14 y 23 se diferencian en 9, pero no son espejo. Para ser espejo tienen que tener exactamente las mismas cifras invertidas."
+      );
+    }
+
+    function miniComplete(){
+      const [a,b] = makeMirrorPairTwoDigits();
+      state.currentMini = {type:"complete", answer:b, a, b};
+      setChallenge(
+        "Completa el espejo",
+        `Escribe la edad espejo de <strong>${a}</strong>.`,
+        `${a} ↔ ?`,
+        `<input id="miniAnswer" type="number" placeholder="Edad espejo"><button onclick="checkMiniNumber()">Comprobar</button><button class="secondary" onclick="miniComplete()">Otro</button>`,
+        "✍️ Completa",
+        "Invierte las cifras: la decena pasa a unidades y las unidades pasan a decenas."
+      );
+    }
+
+    function miniDiff(){
+      const [a,b] = makeMirrorPairTwoDigits();
+      const mayor = Math.max(a,b), menor = Math.min(a,b);
+      state.currentMini = {type:"diff", answer:mayor-menor, mayor, menor};
+      const digits = String(mayor).split("").map(Number);
+      setChallenge(
+        "Resta relámpago",
+        "Calcula la diferencia entre la edad mayor y la menor.",
+        `${mayor} − ${menor} = ?`,
+        `<input id="miniAnswer" type="number" placeholder="Diferencia"><button onclick="checkMiniNumber()">Comprobar</button><button class="secondary" onclick="miniDiff()">Otro</button>`,
+        "⚡ Cálculo",
+        `Después comprueba el patrón: ${mayor} − ${menor} debe ser 9 × (${Math.max(...digits)} − ${Math.min(...digits)}).`
+      );
+    }
+
+    function miniImpostor(){
+      const impostors = [[14,23],[28,37],[35,44],[49,58],[67,76]];
+      const imp = impostors[Math.floor(Math.random()*impostors.length)];
+      const mirrors = [];
+      while(mirrors.length < 3){
+        const p = makeMirrorPairTwoDigits();
+        const txt = `${Math.min(...p)} y ${Math.max(...p)}`;
+        if(!mirrors.some(x=>x.txt===txt)) mirrors.push({txt, ok:false});
+      }
+      const correctTxt = `${imp[0]} y ${imp[1]}`;
+      const opts = shuffle([...mirrors,{txt:correctTxt, ok:true}]);
+      state.currentMini = {type:"impostor", answer:correctTxt};
+      const controls = opts.map(op=>`<button class="choice" onclick="checkMiniChoice('${op.txt.replace(/'/g,"\'")}')">${op.txt}</button>`).join("");
+      setChallenge(
+        "El impostor del 9",
+        "Todas las opciones tienen relación con el 9. Elige la que <strong>se diferencia en un múltiplo de 9, pero no es una pareja espejo</strong>.",
+        "¿Cuál engaña?",
+        controls,
+        "🕵️ Impostor",
+        "Esta prueba ayuda a distinguir condición necesaria y suficiente: si son espejo, la diferencia es múltiplo de 9; pero no toda diferencia múltiplo de 9 produce edades espejo."
+      );
+    }
+
+    function miniTime(){
+      const base = [[12,21],[23,32],[34,43],[46,64],[57,75],[68,86]];
+      const p = base[Math.floor(Math.random()*base.length)];
+      state.currentMini = {type:"time", answer:p[0]+11, answer2:p[1]+11, a:p[0], b:p[1]};
+      setChallenge(
+        "Salto de 11 años",
+        `Ahora tienen <strong>${p[0]}</strong> y <strong>${p[1]}</strong>. ¿Qué edades tendrán dentro de 11 años?`,
+        `${p[0]} y ${p[1]}  →  ? y ?`,
+        `<input id="miniAnswer" type="number" placeholder="Primera"><input id="miniAnswer2" type="number" placeholder="Segunda"><button onclick="checkMiniDouble()">Comprobar</button><button class="secondary" onclick="miniTime()">Otro</button>`,
+        "⏳ +11 años",
+        "Sumar 11 aumenta una unidad en las decenas y una en las unidades: por eso las cifras vuelven a quedar invertidas."
+      );
+    }
+
+    function miniTable(){
+      const d = Math.floor(Math.random()*8)+1;
+      state.currentMini = {type:"table", answer:d*9, d};
+      setChallenge(
+        "Tabla incompleta",
+        `Si la diferencia entre cifras es <strong>${d}</strong>, ¿cuál será la diferencia entre las edades espejo?`,
+        `${d} × 9 = ?`,
+        `<input id="miniAnswer" type="number" placeholder="Diferencia"><button onclick="checkMiniNumber()">Comprobar</button><button class="secondary" onclick="miniTable()">Otro</button>`,
+        "📊 Tabla",
+        "Esta es la tabla de patrones en versión rápida: 1→9, 2→18, 3→27..."
+      );
+    }
+
+    function miniThree(){
+      let x = Math.floor(Math.random()*8)+2;
+      let z = Math.floor(Math.random()*8)+1;
+      while(z === x) z = Math.floor(Math.random()*8)+1;
+      const y = Math.floor(Math.random()*10);
+      const n1 = 100*x + 10*y + z;
+      const n2 = 100*z + 10*y + x;
+      const mayor = Math.max(n1,n2), menor = Math.min(n1,n2);
+      state.currentMini = {type:"three", answer:mayor-menor, mayor, menor, x:Math.max(x,z), z:Math.min(x,z)};
+      setChallenge(
+        "Reto de tres cifras",
+        "Calcula la diferencia y observa que ahora aparece el 99 como factor.",
+        `${mayor} − ${menor} = ?`,
+        `<input id="miniAnswer" type="number" placeholder="Resultado"><button onclick="checkMiniNumber()">Comprobar</button><button class="secondary" onclick="miniThree()">Otro</button>`,
+        "🚀 Tres cifras",
+        `Patrón ampliado: XYZ − ZYX = 99 × (X − Z). Aquí será 99 × (${Math.max(x,z)} − ${Math.min(x,z)}).`
+      );
+    }
+
+    function miniSuccess(msg){
+      addScore(8,"reto");
+      state.extraDone++;
+      updateExtraDone();
+      $("challengeFeedback").className = "feedback ok";
+      $("challengeFeedback").innerHTML = msg + ` <button class="small secondary" onclick="startMiniChallenge('mixed')">🎲 Otro reto aleatorio</button>`;
+      confetti(20);
+    }
+
+    function miniError(msg){
+      fail();
+      $("challengeFeedback").className = "feedback no";
+      $("challengeFeedback").innerHTML = msg;
+    }
+
+    function checkMiniBoolean(value){
+      const cur = state.currentMini;
+      if(value === cur.answer){
+        miniSuccess(cur.answer ? `Correcto: ${cur.a} y ${cur.b} son espejo.` : `Correcto: ${cur.a} y ${cur.b} no son espejo, aunque puedan diferenciarse en 9.`);
+      }else{
+        miniError(`Revisa las cifras: el espejo de ${cur.a} sería ${reverseDigits(cur.a)}.`);
+      }
+    }
+
+    function checkMiniNumber(){
+      const cur = state.currentMini;
+      const val = Number($("miniAnswer")?.value);
+      if(val === cur.answer){
+        let extra = "";
+        if(cur.type === "diff") extra = ` Además, ${cur.answer} es múltiplo de 9.`;
+        if(cur.type === "table") extra = ` Porque ${cur.d} × 9 = ${cur.answer}.`;
+        if(cur.type === "three") extra = ` Porque ${cur.answer} = 99 × (${cur.x} − ${cur.z}).`;
+        miniSuccess(`Correcto: la respuesta es ${cur.answer}.${extra}`);
+      }else{
+        miniError("No es correcto todavía. Vuelve a calcular con calma y observa el patrón.");
+      }
+    }
+
+    function checkMiniDouble(){
+      const cur = state.currentMini;
+      const a = Number($("miniAnswer")?.value), b = Number($("miniAnswer2")?.value);
+      if(a === cur.answer && b === cur.answer2){
+        miniSuccess(`Correcto: ${cur.a}+11=${cur.answer} y ${cur.b}+11=${cur.answer2}.`);
+      }else{
+        miniError("Suma 11 a cada edad y conserva el orden en el que aparecen.");
+      }
+    }
+
+    function checkMiniChoice(txt){
+      const cur = state.currentMini;
+      if(txt === cur.answer){
+        miniSuccess(`Correcto: ${txt} es el impostor. Tiene diferencia múltiplo de 9, pero sus cifras no están invertidas.`);
+      }else{
+        miniError(`${txt} sí es una pareja espejo. Busca la que solo cumple la diferencia, pero no la inversión de cifras.`);
+      }
+    }
+
+    function bonusChallenge(){
+      $("bonusBox").classList.toggle("visible");
+      confetti(18);
+    }
+
+    function shuffle(arr){
+      return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    }
+
+    function confetti(amount=20){
+      const colors = ["#ff7043","#ffca28","#66bb6a","#26c6da","#7e57c2","#ec407a"];
+      for(let i=0;i<amount;i++){
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random()*100 + "vw";
+        c.style.background = colors[Math.floor(Math.random()*colors.length)];
+        c.style.animationDelay = Math.random()*0.35 + "s";
+        c.style.transform = `rotate(${Math.random()*180}deg)`;
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),2200);
+      }
+    }
+
+    document.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter"){
+        const active = document.querySelector(".screen.active");
+        if(active?.id === "screen-2") checkDifference();
+        if(active?.id === "screen-5") checkFuture();
+        if(active?.id === "screen-6") checkTableValue();
+        if(active?.id === "screen-7") checkTotal();
+        if(active?.id === "screen-challenges"){
+          const cur = state.currentMini;
+          if(!cur) return;
+          if(["complete","diff","table","three"].includes(cur.type)) checkMiniNumber();
+          if(cur.type === "time") checkMiniDouble();
+        }
+      }
+    });
+
+    updateHUD();
+  </script>
+</body>
+</html>
